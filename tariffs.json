@@ -1,0 +1,534 @@
+{
+ "formatVersion": 1,
+ "updated": "2026-12-20T00:00:00Z",
+ "tariffs": [
+  {
+   "id": "enbw-s",
+   "providerId": "enbw",
+   "name": "Tarif S",
+   "monthlyFee": 0,
+   "asOf": "2026-12-15",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    }
+   ],
+   "blocking": [
+    {
+     "network": null,
+     "current": null,
+     "afterMinutes": 240,
+     "perMinute": 0.1,
+     "cap": 12
+    }
+   ]
+  },
+  {
+   "id": "enbw-m",
+   "providerId": "enbw",
+   "name": "Tarif M",
+   "monthlyFee": 5.99,
+   "asOf": "2026-12-15",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.44,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.44,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    }
+   ],
+   "blocking": [
+    {
+     "network": null,
+     "current": null,
+     "afterMinutes": 240,
+     "perMinute": 0.1,
+     "cap": 12
+    }
+   ]
+  },
+  {
+   "id": "enbw-l",
+   "providerId": "enbw",
+   "name": "Tarif L",
+   "monthlyFee": 11.99,
+   "asOf": "2026-12-15",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.37,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.37,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": 0.89
+    }
+   ],
+   "blocking": [
+    {
+     "network": null,
+     "current": null,
+     "afterMinutes": 240,
+     "perMinute": 0.1,
+     "cap": 12
+    }
+   ]
+  },
+  {
+   "id": "aral-klassik",
+   "providerId": "aral",
+   "name": "Klassik",
+   "monthlyFee": 0,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": "2026-12-31",
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.47,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.62,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": 50,
+     "min": 0.52,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.59,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.79,
+     "max": null
+    }
+   ],
+   "blocking": [
+    {
+     "network": "partner",
+     "current": "AC",
+     "afterMinutes": 360,
+     "perMinute": 0.15,
+     "cap": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "afterMinutes": 45,
+     "perMinute": 0.15,
+     "cap": null
+    }
+   ]
+  },
+  {
+   "id": "aral-klassik",
+   "providerId": "aral",
+   "name": "Klassik",
+   "monthlyFee": 0,
+   "asOf": "2026-12-20",
+   "validFrom": "2027-01-01",
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.44,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.59,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": 50,
+     "min": 0.49,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.59,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.79,
+     "max": null
+    }
+   ],
+   "blocking": [
+    {
+     "network": "partner",
+     "current": "AC",
+     "afterMinutes": 360,
+     "perMinute": 0.15,
+     "cap": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "afterMinutes": 45,
+     "perMinute": 0.15,
+     "cap": null
+    }
+   ]
+  },
+  {
+   "id": "aral-extra",
+   "providerId": "aral",
+   "name": "Extra",
+   "monthlyFee": 2.99,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": "2026-12-31",
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.41,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.54,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": 50,
+     "min": 0.46,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.59,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.79,
+     "max": null
+    }
+   ],
+   "blocking": [
+    {
+     "network": "partner",
+     "current": "AC",
+     "afterMinutes": 360,
+     "perMinute": 0.15,
+     "cap": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "afterMinutes": 45,
+     "perMinute": 0.15,
+     "cap": null
+    }
+   ]
+  },
+  {
+   "id": "aral-extra",
+   "providerId": "aral",
+   "name": "Extra",
+   "monthlyFee": 2.99,
+   "asOf": "2026-12-20",
+   "validFrom": "2027-01-01",
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.38,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.51,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": 50,
+     "min": 0.43,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.59,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.79,
+     "max": null
+    }
+   ],
+   "blocking": [
+    {
+     "network": "partner",
+     "current": "AC",
+     "afterMinutes": 360,
+     "perMinute": 0.15,
+     "cap": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "afterMinutes": 45,
+     "perMinute": 0.15,
+     "cap": null
+    }
+   ]
+  },
+  {
+   "id": "ewe-go",
+   "providerId": "ewe",
+   "name": "Ladetarif",
+   "monthlyFee": 0,
+   "asOf": "2026-10-22",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": false,
+   "prices": [
+    {
+     "network": "own",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.52,
+     "max": null
+    },
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.52,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "AC",
+     "maxKW": null,
+     "min": 0.62,
+     "max": null
+    },
+    {
+     "network": "partner",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.62,
+     "max": null
+    }
+   ],
+   "blocking": [
+    {
+     "network": "partner",
+     "current": null,
+     "afterMinutes": 240,
+     "perMinute": 0.1,
+     "cap": 24
+    }
+   ]
+  },
+  {
+   "id": "ionity-direct",
+   "providerId": "ionity",
+   "name": "Direct",
+   "monthlyFee": 0,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": true,
+   "prices": [
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.72,
+     "max": null
+    }
+   ],
+   "blocking": []
+  },
+  {
+   "id": "ionity-app",
+   "providerId": "ionity",
+   "name": "App",
+   "monthlyFee": 0,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": true,
+   "prices": [
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.68,
+     "max": null
+    }
+   ],
+   "blocking": []
+  },
+  {
+   "id": "ionity-motion",
+   "providerId": "ionity",
+   "name": "Motion",
+   "monthlyFee": 5.99,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": true,
+   "prices": [
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.51,
+     "max": null
+    }
+   ],
+   "blocking": []
+  },
+  {
+   "id": "ionity-power",
+   "providerId": "ionity",
+   "name": "Power",
+   "monthlyFee": 11.99,
+   "asOf": "2026-10-29",
+   "validFrom": null,
+   "validUntil": null,
+   "ownNetworkOnly": true,
+   "prices": [
+    {
+     "network": "own",
+     "current": "DC",
+     "maxKW": null,
+     "min": 0.41,
+     "max": null
+    }
+   ],
+   "blocking": []
+  }
+ ]
+}

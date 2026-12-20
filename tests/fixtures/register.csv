@@ -1,0 +1,13 @@
+﻿Ladesäulenregister Bundesnetzagentur;;;
+;;;
+Letzte Aktualisierung vom: 08.12.2026;;;
+;;;
+Allgemeine Informationen;;;
+Ladeeinrichtungs-ID;Betreiber;Anzeigename (Karte);Status;Nennleistung Ladeeinrichtung [kW];Straße;Hausnummer;Postleitzahl;Ort;Breitengrad;Längengrad;Steckertypen1;Nennleistung Stecker1;Steckertypen2;Nennleistung Stecker2
+1;EnBW mobility+ AG und Co.KG ;;In Betrieb;300;Weg;1;70000;Stuttgart;48,100001;9,200001;DC Fahrzeugkupplung Typ Combo 2 (CCS);150;"AC Typ 2 Steckdose; DC CHAdeMO";50
+2;EnBW mobility+ AG und Co.KG;;In Betrieb;300;Weg;1;70000;Stuttgart;48,100001;9,200001;DC Fahrzeugkupplung Typ Combo 2 (CCS);150;;
+3;EnBW Ostwürttemberg DonauRies AG;;In Betrieb;22;Weg;2;70000;Aalen;48,2;9,3;AC Typ 2 Steckdose;22;;
+4;BP Europa SE;Aral Pulse;In Betrieb;150;Weg;3;10000;Berlin;52,5;13,4;AC Typ 2 Steckdose;;;
+5;BP Europa SE;Andere;In Betrieb;150;Weg;4;10000;Berlin;52,6;13,5;AC Typ 2 Steckdose;22;;
+6;EnBW mobility+ AG und Co.KG;;In Wartung;150;Weg;5;70000;Ulm;48,4;10,0;AC Typ 2 Steckdose;22;;
+7;EnBW mobility+ AG und Co.KG;;In Betrieb;150;Weg;6;70000;Ulm;;;AC Typ 2 Steckdose;22;;
