@@ -1,0 +1,39 @@
+name: Preise aktualisieren
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - name: Preisseiten lesen
+        run: python3 scripts/update_prices.py
+      - name: Pull Request öffnen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- tariffs.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B prices/weekly
+          git commit -m "Update prices" -- tariffs.json
+          git push --force origin prices/weekly
+          if [ -z "$(gh pr list --head prices/weekly --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head prices/weekly --title "Preise aktualisieren" \
+              --body "Automatisch gelesen (Aral pulse, EWE Go, IONITY). EnBW wird von Hand gepflegt. Bitte die Änderungen an tariffs.json prüfen."
+          fi
