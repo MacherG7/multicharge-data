@@ -40,6 +40,15 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(found[("aral-klassik", "own", "DC", None, "2027-01-01")], 0.59)
         self.assertEqual(found[("aral-extra", "partner", "DC", None, None)], 0.79)
 
+    def test_aral_reads_every_announcement(self):
+        html = page("aral")
+        start, end = html.index("<h2>Neue Ladepreise"), html.index("<h3>")
+        second = html[start:end].replace("01.01.2027", "01.03.2027").replace("0,59", "0,57")
+        found = {(r.tariff_id, r.current, r.max_kw, r.valid_from): r.min
+                 for r in READERS["aral"](html[:end] + second + html[end:])}
+        self.assertEqual(found[("aral-klassik", "DC", None, "2027-01-01")], 0.59)
+        self.assertEqual(found[("aral-klassik", "DC", None, "2027-03-01")], 0.57)
+
     def test_ewe(self):
         found = {(r.network, r.current): r.min for r in READERS["ewe"](page("ewe"))}
         self.assertEqual(found, {("own", "AC"): 0.52, ("own", "DC"): 0.52, ("partner", "AC"): 0.62, ("partner", "DC"): 0.62})
@@ -83,9 +92,99 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(price(result, "aral-klassik"), 0.62)
         self.assertEqual(price(result, "aral-klassik", valid_from="2027-01-01"), 0.59)
 
-    def test_unknown_future_date_rejected(self):
+    def announced(self, date="01.06.2027", factor=None):
+        html = page("aral").replace("Neue Ladepreise ab 01.01.2027", "Neue Ladepreise ab " + date)
+        if factor:
+            html = html.replace("0,59 €/kWh</td><td>0,51", factor + " €/kWh</td><td>0,51")
+        # Ab Januar gelten die Preise der zweiten Tabelle, die erste zeigt dann dieselben.
+        head, tail = html.split("<h2>Neue Ladepreise", 1)
+        for old, new in (("0,62", "0,59"), ("0,54", "0,51"), ("0,52 €/kWh</td><td>0,46", "0,49 €/kWh</td><td>0,43"),
+                         ("0,47", "0,44"), ("0,41", "0,38")):
+            head = head.replace(old, new)
+        return READERS["aral"](head + "<h2>Neue Ladepreise" + tail)
+
+    def versions(self, data, tariff):
+        return [(t["validFrom"], t["validUntil"]) for t in data["tariffs"] if t["id"] == tariff]
+
+    FEBRUARY = datetime(2027, 2, 1, 5, 0, 0, tzinfo=timezone.utc)
+
+    def test_announced_date_creates_new_version(self):
+        result, changes = update_prices.apply(TARIFFS, self.announced(factor="0,57"), self.FEBRUARY)
+        for tariff in ("aral-klassik", "aral-extra"):
+            self.assertEqual(self.versions(result, tariff),
+                             [(None, "2026-12-31"), ("2027-01-01", "2027-05-31"), ("2027-06-01", None)])
+        self.assertEqual(price(result, "aral-klassik", valid_from="2027-01-01"), 0.59)
+        self.assertEqual(price(result, "aral-klassik", valid_from="2027-06-01"), 0.57)
+        new = [t for t in result["tariffs"] if t["id"] == "aral-klassik"][-1]
+        self.assertEqual(new["asOf"], "2027-02-01")
+        self.assertEqual(new["blocking"], TARIFFS["tariffs"][3]["blocking"])
+        self.assertIn("aral-klassik: neuer Eintrag ab 2027-06-01", changes)
+
+    def test_new_version_is_created_only_once(self):
+        first, _ = update_prices.apply(TARIFFS, self.announced(), self.FEBRUARY)
+        second, changes = update_prices.apply(first, self.announced(), self.FEBRUARY)
+        self.assertEqual(changes, [])
+        self.assertEqual(second["tariffs"], first["tariffs"])
+
+    def test_new_version_before_existing_one_ends_the_day_before_it(self):
+        result, _ = update_prices.apply(
+            TARIFFS, READERS["aral"](page("aral"))
+            + [r._replace(valid_from="2026-12-30") for r in READERS["aral"](page("aral")) if r.valid_from], NOW)
+        self.assertEqual(self.versions(result, "aral-klassik"),
+                         [(None, "2026-12-29"), ("2026-12-30", "2026-12-31"), ("2027-01-01", None)])
+
+    def test_partner_change_reaches_announced_versions(self):
+        readings = [r._replace(min=0.75) if r.network == "partner" and r.current == "DC" else r
+                    for r in self.announced()]
+        result, _ = update_prices.apply(TARIFFS, readings, self.FEBRUARY)
+        self.assertEqual(price(result, "aral-klassik", network="partner", valid_from="2027-06-01"), 0.75)
+
+    def test_later_partner_change_reaches_existing_future_version(self):
+        first, _ = update_prices.apply(TARIFFS, self.announced(), self.FEBRUARY)
+        readings = [r._replace(min=0.85) if r.network == "partner" and r.current == "DC" else r
+                    for r in self.announced()]
+        result, _ = update_prices.apply(first, readings, self.FEBRUARY)
+        for start in ("2027-01-01", "2027-06-01"):
+            self.assertEqual(price(result, "aral-klassik", network="partner", valid_from=start), 0.85)
+
+    def test_postponed_announcement_replaces_old_date(self):
+        first, _ = update_prices.apply(TARIFFS, self.announced(factor="0,57"), self.FEBRUARY)
+        result, changes = update_prices.apply(first, self.announced("01.07.2027", "0,57"), self.FEBRUARY)
+        self.assertEqual(self.versions(result, "aral-klassik"),
+                         [(None, "2026-12-31"), ("2027-01-01", "2027-06-30"), ("2027-07-01", None)])
+        self.assertIn("aral-klassik: Ankündigung zum 2027-06-01 entfernt", changes)
+
+    def test_withdrawn_announcement_is_removed(self):
+        first, _ = update_prices.apply(TARIFFS, self.announced(factor="0,57"), self.FEBRUARY)
+        result, _ = update_prices.apply(first, [r for r in self.announced() if not r.valid_from], self.FEBRUARY)
+        self.assertEqual(self.versions(result, "aral-klassik"), [(None, "2026-12-31"), ("2027-01-01", None)])
+
+    def test_future_versions_of_other_providers_are_kept(self):
+        data = copy.deepcopy(TARIFFS)
+        ewe = next(t for t in data["tariffs"] if t["id"] == "ewe-go")
+        later = dict(copy.deepcopy(ewe), validFrom="2027-03-01")
+        ewe["validUntil"] = "2027-02-28"
+        data["tariffs"].append(later)
+        result, _ = update_prices.apply(data, READERS["ewe"](page("ewe")), NOW)
+        self.assertEqual(self.versions(result, "ewe-go"), [(None, "2027-02-28"), ("2027-03-01", None)])
+
+    def test_long_passed_unknown_date_is_skipped(self):
+        result, changes = update_prices.apply(TARIFFS, [self.reading(0.59, "aral-klassik", "2026-06-01")], NOW)
+        self.assertEqual(self.versions(result, "aral-klassik"), self.versions(TARIFFS, "aral-klassik"))
+        self.assertEqual(changes, ["aral-klassik: Stichtag 2026-06-01 liegt zu weit zurück, übersprungen"])
+
+    def test_invalid_date_rejected(self):
         with self.assertRaises(ValueError):
-            update_prices.apply(TARIFFS, [self.reading(0.59, "aral-klassik", "2027-06-01")], NOW)
+            update_prices.apply(TARIFFS, [self.reading(0.59, "aral-klassik", "2027-02-30")], NOW)
+
+    def test_date_passed_since_last_weekly_run_is_still_accepted(self):
+        result, _ = update_prices.apply(TARIFFS, self.announced("28.01.2027", "0,57"), self.FEBRUARY)
+        self.assertEqual(self.versions(result, "aral-klassik")[1:], [("2027-01-01", "2027-01-27"), ("2027-01-28", None)])
+        self.assertEqual(price(result, "aral-klassik", valid_from="2027-01-28"), 0.57)
+
+    def test_implausible_announced_price_rejected(self):
+        with self.assertRaises(ValueError):
+            update_prices.apply(TARIFFS, [self.reading(0.99, "aral-klassik", "2027-06-01")], NOW)
 
     def test_updated_is_newer_than_previous_even_on_same_day(self):
         data = copy.deepcopy(TARIFFS)

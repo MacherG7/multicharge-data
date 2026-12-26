@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
-  "updated": "2026-12-20T00:00:00Z",
+  "updated": "2026-12-26T12:00:00Z",
   "providers": [
-    {"id": "enbw", "name": "EnBW mobility+", "color": "#000E3F", "register": [{"operator": "EnBW mobility+ AG und Co.KG", "displayName": null}]},
-    {"id": "aral", "name": "Aral pulse", "color": "#0064C8", "register": [{"operator": "BP Europa SE", "displayName": "Aral Pulse"}]},
-    {"id": "ewe", "name": "EWE Go", "color": "#E2001A", "register": [{"operator": "EWE Go GmbH", "displayName": null}]},
-    {"id": "ionity", "name": "IONITY", "color": "#6B3FA0", "register": [{"operator": "IONITY GmbH", "displayName": null}]}
+    {"id": "enbw", "name": "EnBW mobility+", "shortName": "EnBW", "color": "#BF4B00", "register": [{"operator": "EnBW mobility+ AG und Co.KG", "displayName": null}]},
+    {"id": "aral", "name": "Aral pulse", "shortName": "Aral", "color": "#0064C8", "register": [{"operator": "BP Europa SE", "displayName": "Aral Pulse"}]},
+    {"id": "ewe", "name": "EWE Go", "shortName": "EWE", "color": "#0B7A56", "register": [{"operator": "EWE Go GmbH", "displayName": null}]},
+    {"id": "ionity", "name": "IONITY", "color": "#A3127A", "register": [{"operator": "IONITY GmbH", "displayName": null}]}
   ]
 }

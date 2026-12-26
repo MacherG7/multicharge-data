@@ -61,14 +61,12 @@ def read_aral(html):
     partner = find(parts, r"Preise bei Fremdanbietern")
     germany = find(parts, r"^Deutschland$", partner)
     now = find(parts, r"^Preise im deutschen Aral pulse Netzwerk")
-    try:
-        later = find(parts, r"^Neue Ladepreise ab \d{2}\.\d{2}\.\d{4}", now)
-    except ValueError:
-        later = None
-    readings = list(aral_table(parts, now, later or partner, None))
-    if later is not None:
-        day, month, year = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", parts[later]).groups()
-        readings += aral_table(parts, later, partner, "%s-%s-%s" % (year, month, day))
+    announced = [(i, re.match(r"Neue Ladepreise ab (\d{2})\.(\d{2})\.(\d{4})", parts[i])) for i in range(now, partner)]
+    sections = [(now, None)] + [(i, "%s-%s-%s" % m.group(3, 2, 1)) for i, m in announced if m]
+    ends = [start for start, _ in sections[1:]] + [partner]
+    readings = []
+    for (start, valid_from), end in zip(sections, ends):
+        readings += aral_table(parts, start, end, valid_from)
     ac, dc = euro(parts[germany + 1]), euro(parts[germany + 2])
     for tariff in ("aral-klassik", "aral-extra"):
         readings.append(Reading(tariff, "partner", "AC", None, ac, None, None))

@@ -20,6 +20,11 @@ PAGES = {
 }
 LOWEST, HIGHEST, MAX_CHANGE = 0.20, 1.50, 0.30
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
+DAY = "%Y-%m-%d"
+# Ein Stichtag darf zwischen zwei Wochenläufen verstrichen sein, ältere Ankündigungen zählen nicht mehr.
+LATE_DAYS = 14
+# Anbieter, deren Seite künftige Preise nennt.
+ANNOUNCING = {"aral"}
 
 
 def version_for(tariffs, reading, today):
@@ -34,12 +39,58 @@ def version_for(tariffs, reading, today):
     raise ValueError("kein passender Eintrag für %s ab %s" % (reading.tariff_id, reading.valid_from or today))
 
 
-def apply(data, readings, now):
-    today = now.strftime("%Y-%m-%d")
-    result = copy.deepcopy(data)
-    changes = []
+def day_before(day):
+    return (datetime.strptime(day, DAY) - timedelta(days=1)).strftime(DAY)
+
+
+def drop_withdrawn(tariffs, readings, today):
+    """Entfernt künftige Einträge, deren Stichtag nicht mehr auf der Seite steht."""
+    dates = {}
     for reading in readings:
-        tariff = version_for(result["tariffs"], reading, today)
+        dates.setdefault(reading.tariff_id, set()).add(reading.valid_from)
+    changes = []
+    for old in [t for t in tariffs if t["providerId"] in ANNOUNCING and (t["validFrom"] or "") > today]:
+        seen = dates.get(old["id"], set())
+        # Ohne gelesenen aktuellen Preis sagt die Seite nichts über Ankündigungen aus.
+        if None not in seen or old["validFrom"] in seen:
+            continue
+        for tariff in tariffs:
+            if tariff["id"] == old["id"] and tariff["validUntil"] == day_before(old["validFrom"]):
+                tariff["validUntil"] = old["validUntil"]
+        tariffs.remove(old)
+        changes.append("%s: Ankündigung zum %s entfernt" % (old["id"], old["validFrom"]))
+    return changes
+
+
+def add_version(tariffs, reading):
+    """Teilt den Eintrag, der am Stichtag gilt, und gibt den neuen Teil zurück."""
+    base = version_for(tariffs, reading._replace(valid_from=None), reading.valid_from)
+    version = copy.deepcopy(base)
+    version["validFrom"] = reading.valid_from
+    base["validUntil"] = day_before(reading.valid_from)
+    tariffs.insert(next(i for i, t in enumerate(tariffs) if t is base) + 1, version)
+    return version
+
+
+def apply(data, readings, now):
+    today = now.strftime(DAY)
+    result = copy.deepcopy(data)
+    changes = drop_withdrawn(result["tariffs"], readings, today)
+    known = {(t["id"], t["validFrom"]) for t in result["tariffs"]}
+    oldest = datetime.strptime(today, DAY) - timedelta(days=LATE_DAYS)
+    # Heutige Preise zuerst, damit ein neuer Eintrag die aktuellen Partnerpreise übernimmt.
+    for reading in sorted(readings, key=lambda r: r.valid_from or ""):
+        if reading.valid_from and (reading.tariff_id, reading.valid_from) not in known:
+            if datetime.strptime(reading.valid_from, DAY) < oldest:
+                note = "%s: Stichtag %s liegt zu weit zurück, übersprungen" % (reading.tariff_id, reading.valid_from)
+                if note not in changes:
+                    changes.append(note)
+                continue
+            known.add((reading.tariff_id, reading.valid_from))
+            tariff = add_version(result["tariffs"], reading)
+            changes.append("%s: neuer Eintrag ab %s" % (reading.tariff_id, reading.valid_from))
+        else:
+            tariff = version_for(result["tariffs"], reading, today)
         key = (reading.network, reading.current, reading.max_kw)
         entry = next((p for p in tariff["prices"] if (p["network"], p["current"], p["maxKW"]) == key), None)
         if entry is None:
@@ -50,6 +101,13 @@ def apply(data, readings, now):
             changes.append("%s %s %s: %.2f -> %.2f" % (reading.tariff_id, reading.network, reading.current,
                                                        entry["min"], reading.min))
             entry["min"], entry["max"] = reading.min, reading.max
+        if reading.network == "partner" and reading.valid_from is None:
+            # Partnerpreise haben keinen Stichtag und gelten auch für künftige Einträge.
+            for later in result["tariffs"]:
+                if later["id"] == reading.tariff_id and (later["validFrom"] or "") > today:
+                    for p in later["prices"]:
+                        if (p["network"], p["current"], p["maxKW"]) == key:
+                            p["min"], p["max"] = reading.min, reading.max
         tariff["asOf"] = today
     # Die App übernimmt eine Datei nur, wenn ihr Stempel echt neuer ist.
     previous = datetime.strptime(data["updated"], STAMP).replace(tzinfo=timezone.utc)
